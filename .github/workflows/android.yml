@@ -1,0 +1,44 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Android SDK (already on the runner; accept licenses and add SDK 35)
+        run: |
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKM" --licenses > /dev/null || true
+          "$SDKM" "platforms;android-35" "build-tools;35.0.0"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Build
+        run: gradle -p android assembleRelease --no-daemon
+
+      - name: Name the files
+        run: |
+          cd android/app/build/outputs/apk/release
+          for f in app-*-release.apk; do
+            n="${f#app-}"; n="${n%-release.apk}"
+            mv "$f" "GadayBox-$n.apk"
+          done
+          ls -la
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GadayBox-Android
+          path: android/app/build/outputs/apk/release/*.apk

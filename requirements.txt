@@ -1,0 +1,4 @@
+flask>=3.0
+requests>=2.31
+yt-dlp[default]
+spotdl>=4.6         # Spotify links: reads the song details and finds each song on YouTube Music

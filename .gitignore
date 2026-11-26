@@ -1,0 +1,27 @@
+# build output and tools
+.build-venv/
+build/
+build-android/
+dist/
+output/
+*.spec
+__pycache__/
+*.pyc
+
+# Android
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+.idea/
+*.iml
+
+# private signing key: never commit
+*.jks
+*.keystore
+keystore.properties
+
+# files made by running the app
+downloads/
+library/
+.env
